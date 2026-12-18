@@ -1,7 +1,21 @@
+# Python environments and cache
 venv/
+.venv/
 __pycache__/
-*.pyc
-db.sqlite3
+*.py[cod]
+
+# Test-generated files
+.pytest_cache/
+test-results/
+playwright-report/
+.coverage
+htmlcov/
+
+# Local configuration and database
 .env
-*.log
+.env.*
+!.env.example
+db.sqlite3
+
+# macOS
 .DS_Store

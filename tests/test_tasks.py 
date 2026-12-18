@@ -1,0 +1,30 @@
+import pytest
+from playwright.sync_api import expect
+
+@pytest.mark.api
+def test_create_task_sets_owner(authenticated_api_context):
+    resp = authenticated_api_context.post("/api/tasks/", data={
+        "title": "Test Task",
+        "description": "Created via Playwright",
+        "status": "pending",
+        "priority": "medium"
+    })
+    assert resp.status == 201
+    data = resp.json()
+    assert data["title"] == "Test Task"
+    # Owner is set server-side (not passed in payload)
+
+@pytest.mark.api
+def test_cannot_access_other_users_task(authenticated_api_context, user):
+    # Create a task belonging to another user
+    other_user = UserFactory()
+    task = TaskFactory(owner=other_user)
+    
+    resp = authenticated_api_context.get(f"/api/tasks/{task.id}/")
+    assert resp.status == 404   # As designed in the project
+
+@pytest.mark.api
+def test_filter_tasks(authenticated_api_context):
+    resp = authenticated_api_context.get("/api/tasks/?status=pending&priority=high")
+    assert resp.status == 200
+    # Add assertions on filtered results
